@@ -1,5 +1,5 @@
 
-#include "DirtyLookAndFeel1.h"
+#include "dirtyLookAndFeel1.h"
 
 DirtyLookAndFeel1::DirtyLookAndFeel1()
 {

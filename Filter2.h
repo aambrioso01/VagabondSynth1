@@ -2,7 +2,7 @@
 
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
-#include "sliders/DirtyLookAndFeel1.h"
+#include "sliders/dirtyLookAndFeel1.h"
 
 //==============================================================================
 /*
@@ -11,7 +11,7 @@ class Filter2    : public Component
 {
 public:
     Filter2(SynthFrameworkAudioProcessor&);
-    ~Filter2();
+    ~Filter2() override;
 
     void paint (Graphics&) override;
     void resized() override;
@@ -23,9 +23,9 @@ private:
     
     ComboBox filterMenu2;
     
-    ScopedPointer<AudioProcessorValueTreeState::ComboBoxAttachment> filterTypeVal2;
-    ScopedPointer<AudioProcessorValueTreeState::SliderAttachment> filterVal2;
-    ScopedPointer<AudioProcessorValueTreeState::SliderAttachment> resVal2;
+    std::unique_ptr<AudioProcessorValueTreeState::ComboBoxAttachment> filterTypeVal2;
+    std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> filterVal2;
+    std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> resVal2;
 
     //instance of look and feel with custom png: knob1
     DirtyLookAndFeel1 filterLookAndFeel;

@@ -1,14 +1,34 @@
 # VagabondSynth1
-Built using JUCE framework and Maximilian sound library
+Built using the JUCE framework and the Maximilian sound library.
 
-Download JUCE: https://shop.juce.com/get-juce
+A two-layer polyphonic synth: each layer has its own oscillator (sine, saw,
+square, or one of three combo waves), filter (low/high/band pass) and volume,
+and both share one ADSR envelope.
 
-Open an audio plugin project with Projucer and replace your source folder with these files
+## Building
 
-Then install the Maximilan sound library which can be downloaded here: https://github.com/micknoise/Maximilian
+You need CMake 3.22+ and a C++17 compiler (Xcode or the Command Line Tools on
+macOS, Visual Studio 2022 on Windows). JUCE 9 and Maximilian are downloaded
+automatically during configure, so there's no Projucer step and nothing to
+copy into the source folder.
 
-In Projucer, drag the Maximilian-master directory into your Source directory
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
 
-Some files will interfere will this plugin and will need to be removed (See Tony)
+The plugins end up in `build/VagabondSynth1_artefacts/Release/`:
 
-Open in IDE and build
+- `VST3/VagabondSynth1.vst3`
+- `AU/VagabondSynth1.component` (macOS)
+- `Standalone/VagabondSynth1.app` (or `.exe`)
+
+To install, copy the VST3 to `~/Library/Audio/Plug-Ins/VST3` (macOS) or
+`C:\Program Files\Common Files\VST3` (Windows), and the AU to
+`~/Library/Audio/Plug-Ins/Components`.
+
+To use a JUCE checkout you already have instead of downloading one:
+
+```bash
+cmake -B build -DJUCE_DIR=/path/to/JUCE
+```

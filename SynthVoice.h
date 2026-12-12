@@ -1,280 +1,201 @@
 #pragma once
 #include <JuceHeader.h>
 #include "SynthSound.h"
-#include "src/maximilian.h"
+#include "maximilian.h"
 
+/*  One polyphonic voice.
+
+    Each voice runs the two stacked synths in parallel:
+        osc 1 -> filter 1 -> volume 1 --+
+                                        +--> ADSR -> velocity -> out
+        osc 2 -> filter 2 -> volume 2 --+
+
+    Oscillators come from Maximilian, the envelope and filters from JUCE.
+*/
 class SynthVoice : public SynthesiserVoice
 {
-    public:
-    
-    bool canPlaySound (SynthesiserSound* sound)
+public:
+    explicit SynthVoice (AudioProcessorValueTreeState& state)
     {
-        return dynamic_cast<SynthSound*>(sound) != nullptr;
-    }
-    
-    void getEnvelopeParams (std::atomic<float>* attack, std::atomic<float>* decay, std::atomic<float>* sustain, std::atomic<float>* release)
-    {
-        env1.setAttack(double(*attack));
-        env1.setDecay(double(*decay));
-        env1.setSustain(double(*sustain));
-        env1.setRelease(double(*release));
-    }
-    
-    double setEnvelope ()
-    {
-        return env1.adsr((setOscType()), env1.trigger);
+        attack  = state.getRawParameterValue ("attack");
+        decay   = state.getRawParameterValue ("decay");
+        sustain = state.getRawParameterValue ("sustain");
+        release = state.getRawParameterValue ("release");
+
+        const char* suffix[] = { "", "2" };
+
+        for (int i = 0; i < numOscs; ++i)
+        {
+            const String s (suffix[i]);
+            auto& o = oscs[(size_t) i];
+            o.waveType   = state.getRawParameterValue ("wavetype" + s);
+            o.volume     = state.getRawParameterValue ("volume" + s);
+            o.filterType = state.getRawParameterValue ("filterType" + s);
+            o.cutoff     = state.getRawParameterValue ("filterCutoff" + s);
+            o.resonance  = state.getRawParameterValue ("filterRes" + s);
+        }
     }
 
-    void getOscType (std::atomic<float>* selection)
+    void prepare (double newSampleRate, int maxBlockSize)
     {
-        theWave = *selection;
-    }
-    
-    void getFilterParams (std::atomic<float>* filterType, std::atomic<float>* filterCutoff, std::atomic<float>* filterRes)
-    {
-        filterChoice = *filterType;
-        cutoff = *filterCutoff;
-        resonance = *filterRes;
-    }
+        sampleRate = newSampleRate;
+        adsr.setSampleRate (sampleRate);
 
-    
-    void getOscVolume (std::atomic<float>* volume)
-    {
-        newVol = double(*volume);
-    }
-    /*
-        cout << (newVol);
+        dsp::ProcessSpec spec { sampleRate, (uint32) maxBlockSize, 1 };
 
-        processedBuffer.clear();
-
-        MidiBuffer::Iterator it(midiMessages);
-        MidiMessage currentMessage;
-        int samplePos;
-        
-        while(it.getNextEvent(currentMessage, samplePos))
-		{
-			if (currentMessage.isNoteOn())
-			{
-				//currentMessage = MidiMessage::noteOn(currentMessage.getChannel(), currentMessage.getNoteNumber(), newVol);
-                currentMessage.setVelocity(newVol);
-            }
-			else if (currentMessage.isNoteOff())
-			{
-			}
-			else if (currentMessage.isAftertouch())
-			{
-			}
-			else if (currentMessage.isPitchWheel())
-			{
-			}
-
-			processedBuffer.addEvent(currentMessage, samplePos);
-		}
-
-       midiMessages.swapWith(processedBuffer);
-
-        
-        /* append our modified MIDI signals to this new buffer before swapping it with the original
-        MidiBuffer processedMidi;
-        int time;
-        MidiMessage m;
- 
-        for (MidiBuffer::Iterator i (midiMessages); i.getNextEvent (m, time);)
+        for (auto& o : oscs)
         {
-            if (m.isNoteOn())
-            {
-                uint8 newVel = (uint8)noteOnVel;
-                m = MidiMessage::noteOn(m.getChannel(), m.getNoteNumber(), newVel);
-            }
-            else if (m.isNoteOff())
-            {
-            }
-            else if (m.isAftertouch())
-            {
-            }
-            else if (m.isPitchWheel())
-            {
-            }
-    
-            processedMidi.addEvent (m, time);
-        }
- 
-        midiMessages.swapWith (processedMidi);
-        
-    }
-    */
-    
-    double setOscType ()
-    {
-        if (theWave == 0)
-        {
-            return osc1.sinewave(frequency);
-        }
-        
-        if (theWave == 1)
-        {
-            return osc1.saw(frequency);
-        }
-        
-        if (theWave == 2)
-        {
-            return osc1.square(frequency);
-        }
-        
-        // combo oscillators need work
-        // sinSquare does avg and others do nothing
-        if (theWave == 3)
-        {
-            return osc1.sinSquare(frequency);
-        }
-        
-        if (theWave == 4)
-        {
-            return osc1.sinSaw(frequency);
-        }
-        
-        if (theWave == 5)
-        {
-            return osc1.sawSquare(frequency);
-        }
-            
-        else
-        {
-            return osc1.sinewave(frequency);
-        }
-            
-    }
-    /* Maximilian filters, not stable
-    
-    double setFilter ()
-    {
-        if (filterChoice == 0)
-        {
-            return filter1.lores(setEnvelope(), cutoff, resonance);
-        }
-        
-        if (filterChoice == 1)
-        {
-            return filter1.hires(setEnvelope(), cutoff, resonance);
-        }
-        
-        maxilimain band pass needs work
-        if (filterChoice == 2)
-        {
-            return filter1.bandpass(setEnvelope(), cutoff, resonance);
-        }
-        
-        
-        else
-        {
-            return filter1.lores(setEnvelope(), cutoff, resonance);
+            o.filter.prepare (spec);
+            o.filter.reset();
         }
     }
-    */
-    
-    /* What happens when a note is pressed */
-    void startNote (int midiNoteNumber, float velocity, SynthesiserSound* sound, int currentPitchWheelPosition)
+
+    bool canPlaySound (SynthesiserSound* sound) override
     {
-        env1.trigger = 1;
+        return dynamic_cast<SynthSound*> (sound) != nullptr;
+    }
+
+    void startNote (int midiNoteNumber, float velocity, SynthesiserSound*, int currentPitchWheelPosition) override
+    {
+        noteNumber = midiNoteNumber;
         level = velocity;
-        frequency = MidiMessage::getMidiNoteInHertz(midiNoteNumber);
+        pitchWheelMoved (currentPitchWheelPosition);
+
+        for (auto& o : oscs)
+        {
+            o.a.phaseReset (0.0);
+            o.b.phaseReset (0.0);
+            o.filter.reset();
+        }
+
+        updateEnvelope();
+        adsr.noteOn();
     }
-    
-    /* What happens when a note stops being pressed */
-    void stopNote (float velocity, bool allowTailOff)
+
+    void stopNote (float /*velocity*/, bool allowTailOff) override
     {
-        env1.trigger = 0;
-        allowTailOff = true;
-        
-        if (velocity == 0)
+        if (allowTailOff)
+        {
+            adsr.noteOff();
+        }
+        else
+        {
+            adsr.reset();
             clearCurrentNote();
+        }
     }
-    
-    /* What happens when the pitch wheel changes position */
-    void pitchWheelMoved (int newPitchWheelValue)
-    {
-        // bad math
-        frequency = frequency + 50.0;
-    }
-    
-    void controllerMoved (int controllerNumber, int newControllerValue)
-    {
-        
-    }
-    
 
-    //void renderNextBlock(AudioBuffer<float>&, int, int, std::atomic<float>*) override;
-    /*
-    void renderNextBlock(AudioBuffer<float>& outputBuffer, int startSample, int numSamples)
+    void pitchWheelMoved (int newPitchWheelValue) override
     {
-        for (int channel = 0; channel < totalNumInputChannels; ++channel)
+        // +/- 2 semitones
+        const double bendSemitones = 2.0 * (newPitchWheelValue - 8192) / 8192.0;
+        frequency = 440.0 * std::pow (2.0, (noteNumber + bendSemitones - 69.0) / 12.0);
+    }
+
+    void controllerMoved (int, int) override {}
+
+    void renderNextBlock (AudioBuffer<float>& outputBuffer, int startSample, int numSamples) override
+    {
+        if (! isVoiceActive())
+            return;
+
+        updateEnvelope();
+        updateFilters();
+
+        const auto numChannels = outputBuffer.getNumChannels();
+
+        for (int i = 0; i < numSamples; ++i)
         {
-            float* channelData = outputBuffer.getWritePointer(channel);
+            float mix = 0.0f;
 
-            //JARVIS AUDIO PROCESSING
-            for (int sample = 0; sample < outputBuffer.getNumSamples(); sample++)
+            for (auto& o : oscs)
             {
-                float cleanSig = *channelData;
+                const auto raw = (float) nextOscSample (o);
+                mix += o.filter.processSample (0, raw) * o.volume->load();
+            }
 
-                *channelData *= drive * input;
+            const float sample = mix * adsr.getNextSample() * level * voiceGain;
 
-                *channelData = ((((2.f / float_Pi) * atan(*channelData) * blend) + (cleanSig * (1.f - blend))) / 2.f) * output;
+            for (int ch = 0; ch < numChannels; ++ch)
+                outputBuffer.addSample (ch, startSample + i, sample);
 
-                ++channelData;
+            if (! adsr.isActive())
+            {
+                clearCurrentNote();
+                break;
             }
         }
     }
-    */
 
-    // OLD NEXT BLOCK
-    void renderNextBlock (AudioBuffer<float> &outputBuffer, int startSample, int numSamples)
+private:
+    static constexpr int numOscs = 2;
+    static constexpr float voiceGain = 0.25f;   // headroom for several voices x two oscillators
+
+    struct OscSlot
     {
+        maxiOsc a, b;   // two oscillators so the combo waves keep independent phase
+        dsp::StateVariableTPTFilter<float> filter;
 
-        for (int sample = 0; sample < numSamples; ++ sample)
+        std::atomic<float>* waveType   = nullptr;
+        std::atomic<float>* volume     = nullptr;
+        std::atomic<float>* filterType = nullptr;
+        std::atomic<float>* cutoff     = nullptr;
+        std::atomic<float>* resonance  = nullptr;
+    };
+
+    double nextOscSample (OscSlot& o)
+    {
+        switch ((int) o.waveType->load())
         {
-            
-            for (int channel = 0; channel < outputBuffer.getNumChannels(); ++channel)
-            {
-                    outputBuffer.addSample(channel, startSample, setEnvelope());
-            }
-   
-            ++startSample;
-        }
-
-        for (int channel = 0; channel < outputBuffer.getNumChannels(); ++channel)
-        {
-            float* channelData = outputBuffer.getWritePointer(channel);
-
-            //JARVIS AUDIO PROCESSING
-            for (int sample = 0; sample < outputBuffer.getNumSamples(); sample++)
-            {
-                *channelData *= newVol;
-
-                ++channelData;
-            }
+            case 1:  return o.a.saw (frequency);
+            case 2:  return o.a.square (frequency);
+            case 3:  return 0.5 * (o.a.sinewave (frequency) + o.b.square (frequency));
+            case 4:  return 0.5 * (o.a.sinewave (frequency) + o.b.saw (frequency));
+            case 5:  return 0.5 * (o.a.saw (frequency) + o.b.square (frequency));
+            case 0:
+            default: return o.a.sinewave (frequency);
         }
     }
-    
-    
-    
-    //=============================================
-    
-    private:
-        
-        double newVol;
-        MidiBuffer processedBuffer;
-    
-        double level;
-        double frequency;
-        int theWave;
-        
-        int filterChoice;
-        float cutoff;
-        float resonance;
-        
-        maxiOsc osc1;
-        maxiOsc osc2;
-        maxiEnv env1;
-        //maxiFilter filter1;
 
+    void updateEnvelope()
+    {
+        ADSR::Parameters p;
+        p.attack  = attack->load()  / 1000.0f;   // parameters are in ms
+        p.decay   = decay->load()   / 1000.0f;
+        p.sustain = sustain->load();
+        p.release = release->load() / 1000.0f;
+        adsr.setParameters (p);
+    }
+
+    void updateFilters()
+    {
+        using Type = dsp::StateVariableTPTFilterType;
+        const auto maxCutoff = (float) (sampleRate * 0.45);
+
+        for (auto& o : oscs)
+        {
+            switch ((int) o.filterType->load())
+            {
+                case 1:  o.filter.setType (Type::highpass); break;
+                case 2:  o.filter.setType (Type::bandpass); break;
+                default: o.filter.setType (Type::lowpass);  break;
+            }
+
+            o.filter.setCutoffFrequency (jlimit (20.0f, maxCutoff, o.cutoff->load()));
+            o.filter.setResonance (o.resonance->load());
+        }
+    }
+
+    std::array<OscSlot, numOscs> oscs;
+    ADSR adsr;
+
+    std::atomic<float>* attack  = nullptr;
+    std::atomic<float>* decay   = nullptr;
+    std::atomic<float>* sustain = nullptr;
+    std::atomic<float>* release = nullptr;
+
+    double sampleRate = 44100.0;
+    double frequency  = 440.0;
+    int noteNumber    = 69;
+    float level       = 0.0f;
 };

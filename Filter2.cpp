@@ -13,7 +13,7 @@ Filter2::Filter2(SynthFrameworkAudioProcessor& p) : processor(p)
     filterMenu2.setJustificationType(Justification::centred);
     addAndMakeVisible(&filterMenu2);
     
-    filterTypeVal2 = new AudioProcessorValueTreeState::ComboBoxAttachment (processor.state, "filterType2", filterMenu2);
+    filterTypeVal2 = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (processor.state, "filterType2", filterMenu2);
     
 
     // customs knobs and attachments
@@ -33,12 +33,14 @@ Filter2::Filter2(SynthFrameworkAudioProcessor& p) : processor(p)
     filterRes2.setValue(1);
     filterRes2.setTextBoxStyle(Slider::NoTextBox, false, 0, 0);
     
-    filterVal2 = new AudioProcessorValueTreeState::SliderAttachment(processor.state, "filterCutoff2", filterCutoff2);
-    resVal2 = new AudioProcessorValueTreeState::SliderAttachment(processor.state, "filterRes2", filterRes2);
+    filterVal2 = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (processor.state, "filterCutoff2", filterCutoff2);
+    resVal2 = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (processor.state, "filterRes2", filterRes2);
 }
 
 Filter2::~Filter2()
 {
+    filterCutoff2.setLookAndFeel (nullptr);
+    filterRes2.setLookAndFeel (nullptr);
 }
 
 void Filter2::paint (Graphics& g)
