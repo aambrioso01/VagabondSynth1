@@ -93,6 +93,7 @@ void SynthFrameworkAudioProcessor::processBlock (AudioBuffer<float>& buffer, Mid
     ScopedNoDenormals noDenormals;
 
     buffer.clear();
+    keyboardState.processNextMidiBuffer (midiMessages, 0, buffer.getNumSamples(), true);
     mySynth.renderNextBlock (buffer, midiMessages, 0, buffer.getNumSamples());
 
     // Soft clip so big chords with both synths up saturate instead of hard-clipping the host.

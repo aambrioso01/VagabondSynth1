@@ -49,6 +49,9 @@ public:
 
     AudioProcessorValueTreeState state;
 
+    // Notes played on the editor's on-screen / computer keyboard are merged into the MIDI input.
+    MidiKeyboardState keyboardState;
+
 private:
     static constexpr int numVoices = 8;
 
