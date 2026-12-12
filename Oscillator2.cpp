@@ -19,7 +19,7 @@ Oscillator2::Oscillator2(SynthFrameworkAudioProcessor& p) : processor(p)
     
     oscMenu2.setJustificationType(Justification::centred);
     
-    waveSelection2 = new AudioProcessorValueTreeState::ComboBoxAttachment (processor.state, "wavetype2", oscMenu2);
+    waveSelection2 = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (processor.state, "wavetype2", oscMenu2);
     
     /*
     // default volume knob
@@ -29,7 +29,7 @@ Oscillator2::Oscillator2(SynthFrameworkAudioProcessor& p) : processor(p)
     midiVolume.setPopupDisplayEnabled (true, false, this);
     //midiVolume.setValue(1.0);
     addAndMakeVisible (&midiVolume);
-    volVal = new AudioProcessorValueTreeState::SliderAttachment(processor.state, "volume", midiVolume);
+    volVal = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (processor.state, "volume", midiVolume);
     midiVolume.setSkewFactorFromMidPoint(80);
     */
 
@@ -39,7 +39,7 @@ Oscillator2::Oscillator2(SynthFrameworkAudioProcessor& p) : processor(p)
     midiVolume2.setLookAndFeel(&oscLookAndFeel2);
     midiVolume2.setSliderStyle(Slider::Rotary);
     midiVolume2.setTextBoxStyle(Slider::NoTextBox, false, 0, 0);
-    volVal2 = new AudioProcessorValueTreeState::SliderAttachment(processor.state, "volume2", midiVolume2);
+    volVal2 = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (processor.state, "volume2", midiVolume2);
     
     
     /* harmonizer on/off button
@@ -55,7 +55,7 @@ Oscillator2::Oscillator2(SynthFrameworkAudioProcessor& p) : processor(p)
 
 Oscillator2::~Oscillator2()
 {
-    
+    midiVolume2.setLookAndFeel (nullptr);
 }
 
 void Oscillator2::paint (Graphics& g)

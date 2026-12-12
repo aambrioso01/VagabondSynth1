@@ -5,24 +5,21 @@
 #include "SynthVoice.h"
 
 //==============================================================================
-/**
-*/
 class SynthFrameworkAudioProcessor  : public AudioProcessor
 {
 public:
     //==============================================================================
     SynthFrameworkAudioProcessor();
-    ~SynthFrameworkAudioProcessor();
+    ~SynthFrameworkAudioProcessor() override;
 
     //==============================================================================
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
 
-   #ifndef JucePlugin_PreferredChannelConfigurations
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
-   #endif
 
     void processBlock (AudioBuffer<float>&, MidiBuffer&) override;
+    using AudioProcessor::processBlock;
 
     //==============================================================================
     AudioProcessorEditor* createEditor() override;
@@ -46,31 +43,16 @@ public:
     //==============================================================================
     void getStateInformation (MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
-    
+
     //==============================================================================
-    float attackTime;
-    float decayTime;
-    float sustainTime;
-    float releaseTime;
-    
-    void updateFilter();
-    void updateFilter2();
-    float noteOnVel;
-    
+    static AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+
     AudioProcessorValueTreeState state;
 
 private:
-    //AMBRIOSO
-    Synthesiser mySynth;
-    SynthVoice* myVoice;
-    
-    double rawVolume;
+    static constexpr int numVoices = 8;
 
-    float newVol;
-    
-    dsp::ProcessorDuplicator<dsp::StateVariableFilter::Filter<float> , dsp::StateVariableFilter::Parameters<float>> stateVariableFilter;
-    
-    double lastSampleRate;
+    Synthesiser mySynth;
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SynthFrameworkAudioProcessor)

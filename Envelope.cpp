@@ -31,10 +31,10 @@ Envelope::Envelope(SynthFrameworkAudioProcessor& p) : processor(p)
     addAndMakeVisible(&releaseSlider);
     
     
-    attackVal = new AudioProcessorValueTreeState::SliderAttachment (processor.state, "attack", attackSlider);
-    decayVal = new AudioProcessorValueTreeState::SliderAttachment (processor.state, "decay", decaySlider);
-    sustainVal = new AudioProcessorValueTreeState::SliderAttachment (processor.state, "sustain", sustainSlider);
-    releaseVal = new AudioProcessorValueTreeState::SliderAttachment (processor.state, "release", releaseSlider);
+    attackVal = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (processor.state, "attack", attackSlider);
+    decayVal = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (processor.state, "decay", decaySlider);
+    sustainVal = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (processor.state, "sustain", sustainSlider);
+    releaseVal = std::make_unique<AudioProcessorValueTreeState::SliderAttachment> (processor.state, "release", releaseSlider);
 
 }
 

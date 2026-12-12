@@ -2,7 +2,7 @@
 
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
-#include "sliders/DirtyLookAndFeel1.h"
+#include "sliders/dirtyLookAndFeel1.h"
 
 //==============================================================================
 /*
@@ -11,21 +11,22 @@ class Envelope    : public Component
 {
 public:
     Envelope(SynthFrameworkAudioProcessor&);
-    ~Envelope();
+    ~Envelope() override;
 
     void paint (Graphics&) override;
     void resized() override;
 
 private:
-    ScopedPointer <AudioProcessorValueTreeState::SliderAttachment> attackVal;
-    ScopedPointer <AudioProcessorValueTreeState::SliderAttachment> decayVal;
-    ScopedPointer <AudioProcessorValueTreeState::SliderAttachment> sustainVal;
-    ScopedPointer <AudioProcessorValueTreeState::SliderAttachment> releaseVal;
-    
     Slider attackSlider;
     Slider decaySlider;
     Slider sustainSlider;
     Slider releaseSlider;
+
+    // declared after the sliders so they are destroyed first
+    std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> attackVal;
+    std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> decayVal;
+    std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> sustainVal;
+    std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> releaseVal;
 
     //instance of look and feel with custom png: knob1
     DirtyLookAndFeel1 envLookAndFeel;

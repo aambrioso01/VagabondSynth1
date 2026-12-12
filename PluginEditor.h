@@ -16,7 +16,7 @@ class SynthFrameworkAudioProcessorEditor  : public AudioProcessorEditor
 {
 public:
     SynthFrameworkAudioProcessorEditor (SynthFrameworkAudioProcessor&);
-    ~SynthFrameworkAudioProcessorEditor();
+    ~SynthFrameworkAudioProcessorEditor() override;
 
     //==============================================================================
     void paint (Graphics&) override;

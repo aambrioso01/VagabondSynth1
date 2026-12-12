@@ -2,14 +2,14 @@
 
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
-#include "sliders/DirtyLookAndFeel1.h"
+#include "sliders/dirtyLookAndFeel1.h"
 
 class Oscillator : public Component, private ComboBox::Listener
 {
 public:
 
     Oscillator(SynthFrameworkAudioProcessor&);
-    ~Oscillator();
+    ~Oscillator() override;
 
     void paint(Graphics&) override;
     void resized() override;
@@ -18,12 +18,12 @@ public:
 
 private:
     ComboBox oscMenu;
-    ScopedPointer<AudioProcessorValueTreeState::ComboBoxAttachment> waveSelection;
+    std::unique_ptr<AudioProcessorValueTreeState::ComboBoxAttachment> waveSelection;
     
     /*
     // default slider
     Slider midiVolume;
-    ScopedPointer<AudioProcessorValueTreeState::SliderAttachment> volVal;
+    std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> volVal;
     */
     /*
     TextButton harmonButton;
@@ -32,7 +32,7 @@ private:
     
     // custom slider JARVIS
     Slider midiVolume;
-    ScopedPointer<AudioProcessorValueTreeState::SliderAttachment> volVal;
+    std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> volVal;
   
     //instance of look and feel with custom png: knob1
     DirtyLookAndFeel1 oscLookAndFeel;
