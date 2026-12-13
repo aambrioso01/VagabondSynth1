@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(VagabondSynth1 VERSION 0.2.0)
+project(VagabondSynthOSC2x VERSION 0.2.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -40,12 +40,12 @@ if(NOT MSVC)
 endif()
 
 # ---- Plugin -----------------------------------------------------------------
-juce_add_plugin(VagabondSynth1
+juce_add_plugin(VagabondSynthOSC2x
     COMPANY_NAME "Vagabond VSTs"
-    BUNDLE_ID com.vagabondvsts.vagabondsynth1
+    BUNDLE_ID com.vagabondvsts.vagabondsynthosc2x
     PLUGIN_MANUFACTURER_CODE Vgbd
     PLUGIN_CODE Vgs1
-    PRODUCT_NAME "VagabondSynth1"
+    PRODUCT_NAME "Vagabond Synth OSC2x"
     FORMATS VST3 AU Standalone
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
@@ -54,28 +54,34 @@ juce_add_plugin(VagabondSynth1
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
-juce_generate_juce_header(VagabondSynth1)
+juce_generate_juce_header(VagabondSynthOSC2x)
 
-target_sources(VagabondSynth1 PRIVATE
+# Fonts used by the UI, both SIL Open Font License 1.1 (licences in resources/fonts).
+juce_add_binary_data(VagabondFonts
+    NAMESPACE VagabondFonts
+    HEADER_NAME VagabondFonts.h
+    SOURCES
+        resources/fonts/ArchivoSemiExpanded-Bold.ttf
+        resources/fonts/ArchivoSemiExpanded-ExtraBold.ttf
+        resources/fonts/JetBrainsMono-Bold.ttf)
+
+target_sources(VagabondSynthOSC2x PRIVATE
     PluginProcessor.cpp
     PluginEditor.cpp
-    Oscillator.cpp
-    Oscillator2.cpp
-    Envelope.cpp
-    Filter.cpp
-    Filter2.cpp
-    sliders/dirtyLookAndFeel1.cpp
-    resources/pngBinaries.cpp)
+    ui/VagabondLookAndFeel.cpp
+    ui/Controls.cpp
+    ui/Panels.cpp)
 
-target_compile_definitions(VagabondSynth1 PUBLIC
+target_compile_definitions(VagabondSynthOSC2x PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_DISPLAY_SPLASH_SCREEN=0)
 
-target_link_libraries(VagabondSynth1
+target_link_libraries(VagabondSynthOSC2x
     PRIVATE
         maximilian
+        VagabondFonts
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC

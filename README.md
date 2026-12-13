@@ -1,4 +1,4 @@
-# VagabondSynth1
+# Vagabond Synth OSC2x
 Built using the JUCE framework and the Maximilian sound library.
 
 A two-layer polyphonic synth: each layer has its own oscillator (sine, saw,
@@ -17,11 +17,11 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
 
-The plugins end up in `build/VagabondSynth1_artefacts/Release/`:
+The plugins end up in `build/VagabondSynthOSC2x_artefacts/Release/`:
 
-- `VST3/VagabondSynth1.vst3`
-- `AU/VagabondSynth1.component` (macOS)
-- `Standalone/VagabondSynth1.app` (or `.exe`)
+- `VST3/Vagabond Synth OSC2x.vst3`
+- `AU/Vagabond Synth OSC2x.component` (macOS)
+- `Standalone/Vagabond Synth OSC2x.app` (or `.exe`)
 
 To install, copy the VST3 to `~/Library/Audio/Plug-Ins/VST3` (macOS) or
 `C:\Program Files\Common Files\VST3` (Windows), and the AU to
