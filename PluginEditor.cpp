@@ -77,7 +77,7 @@ void MainView::paint (Graphics& g)
 
     g.setColour (vg::colours::ink);
     g.setFont (vg::labelFont (21.0f, 0.06f));
-    const String wordmark ("VAGABOND");
+    const String wordmark ("VAGABOND SYNTH");
     const int wordWidth = GlyphArrangement::getStringWidthInt (g.getCurrentFont(), wordmark) + 4;
     g.drawText (wordmark, h.removeFromLeft (wordWidth), Justification::centredLeft, false);
     h.removeFromLeft (10);
@@ -87,7 +87,7 @@ void MainView::paint (Graphics& g)
     g.fillRoundedRectangle (tag, 6.0f);
     g.setColour (Colour (0xffff8aae));
     g.setFont (vg::valueFont (11.0f));
-    g.drawText ("SYNTH 01", tag, Justification::centred, false);
+    g.drawText ("OSC2x", tag, Justification::centred, false);
 
     // ---- octave stepper
     vg::drawSmokePanel (g, octaveArea.toFloat(), 11.0f);
