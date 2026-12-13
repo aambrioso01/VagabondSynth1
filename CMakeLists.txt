@@ -59,13 +59,9 @@ juce_generate_juce_header(VagabondSynth1)
 target_sources(VagabondSynth1 PRIVATE
     PluginProcessor.cpp
     PluginEditor.cpp
-    Oscillator.cpp
-    Oscillator2.cpp
-    Envelope.cpp
-    Filter.cpp
-    Filter2.cpp
-    sliders/dirtyLookAndFeel1.cpp
-    resources/pngBinaries.cpp)
+    ui/VagabondLookAndFeel.cpp
+    ui/Controls.cpp
+    ui/Panels.cpp)
 
 target_compile_definitions(VagabondSynth1 PUBLIC
     JUCE_WEB_BROWSER=0

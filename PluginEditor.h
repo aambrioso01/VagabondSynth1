@@ -2,16 +2,35 @@
 
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
-#include "Oscillator.h"
-#include "Oscillator2.h"
-#include "Envelope.h"
-#include "Filter.h"
-#include "Filter2.h"
-#include "resources/pngBinaries.h"
+#include "ui/VagabondLookAndFeel.h"
+#include "ui/Panels.h"
 
 //==============================================================================
-/**
-*/
+/** Everything on screen, laid out at the design size of 900 x 600. The editor scales it. */
+class MainView : public juce::Component
+{
+public:
+    static constexpr int designWidth = 900, designHeight = 600;
+
+    explicit MainView (SynthFrameworkAudioProcessor&);
+
+    void paint (juce::Graphics&) override;
+    void resized() override;
+
+    void showOctave (int octaveForAKey);
+
+    SynthKeyboard keyboard;
+    Chip octaveDown { "-", vg::colours::layer1 }, octaveUp { "+", vg::colours::layer1 };
+
+private:
+    LayerPanel layer1, layer2;
+    EnvelopePanel envelope;
+
+    juce::String octaveName;
+    juce::Rectangle<int> headerArea, octaveArea, octaveLabelArea, keyboardPanel, keyboardHint;
+};
+
+//==============================================================================
 class SynthFrameworkAudioProcessorEditor  : public AudioProcessorEditor
 {
 public:
@@ -26,24 +45,13 @@ public:
 private:
     void setKeyboardOctave (int octave);
 
-    // This reference is provided as a quick way for your editor to
-    // access the processor object that created it.
     SynthFrameworkAudioProcessor& processor;
 
-    Oscillator oscGui;
-    Envelope envGui;
-    Filter filterGui;
-
-    Oscillator2 oscGui2;
-    Envelope envGui2;
-    Filter2 filterGui2;
+    VagabondLookAndFeel lookAndFeel;
+    MainView view;
 
     // Playable with the mouse or the computer keyboard (A W S E D F T G Y H U J K O L P ;)
-    MidiKeyboardComponent keyboard;
     int keyboardOctave = 5;   // A key = MIDI note 60 (middle C)
 
-    // images
-    Image image_background1_png;
-    
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SynthFrameworkAudioProcessorEditor)
 };
