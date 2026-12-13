@@ -5,6 +5,7 @@
 #pragma once
 
 #include <JuceHeader.h>
+#include <VagabondFonts.h>
 
 namespace vg
 {
@@ -31,16 +32,49 @@ namespace vg
         inline const juce::Colour keyLabel   { 0xff8a4a62 };
     }
 
+    /** The embedded typefaces (Archivo SemiExpanded and JetBrains Mono), loaded once and shared.
+        VagabondLookAndFeel holds one so they stay loaded while an editor is open. */
+    struct EmbeddedFonts
+    {
+        EmbeddedFonts()
+            : archivoBold      (load (VagabondFonts::ArchivoSemiExpandedBold_ttf,      VagabondFonts::ArchivoSemiExpandedBold_ttfSize)),
+              archivoExtraBold (load (VagabondFonts::ArchivoSemiExpandedExtraBold_ttf, VagabondFonts::ArchivoSemiExpandedExtraBold_ttfSize)),
+              monoBold         (load (VagabondFonts::JetBrainsMonoBold_ttf,            VagabondFonts::JetBrainsMonoBold_ttfSize))
+        {}
+
+        juce::Typeface::Ptr archivoBold, archivoExtraBold, monoBold;
+
+    private:
+        static juce::Typeface::Ptr load (const char* data, int size)
+        {
+            return juce::Typeface::createSystemTypefaceFor (data, (size_t) size);
+        }
+    };
+
+    inline juce::Font fontFrom (juce::Typeface::Ptr typeface, float height, float tracking = 0.0f)
+    {
+        return juce::Font (juce::FontOptions (typeface).withHeight (height).withKerningFactor (tracking));
+    }
+
     /** Wide, tracked caps for labels such as VOLUME or ENVELOPE. */
     inline juce::Font labelFont (float height, float tracking = 0.14f)
     {
-        return juce::Font (juce::FontOptions (height, juce::Font::bold).withKerningFactor (tracking));
+        juce::SharedResourcePointer<EmbeddedFonts> fonts;
+        return fontFrom (fonts->archivoBold, height, tracking);
+    }
+
+    /** Heavier Archivo for the wordmark. */
+    inline juce::Font wordmarkFont (float height, float tracking = 0.06f)
+    {
+        juce::SharedResourcePointer<EmbeddedFonts> fonts;
+        return fontFrom (fonts->archivoExtraBold, height, tracking);
     }
 
     /** Monospaced numbers for value readouts. */
     inline juce::Font valueFont (float height)
     {
-        return juce::Font (juce::FontOptions (juce::Font::getDefaultMonospacedFontName(), height, juce::Font::bold));
+        juce::SharedResourcePointer<EmbeddedFonts> fonts;
+        return fontFrom (fonts->monoBold, height);
     }
 
     /** The pixel V on a 9 x 10 grid, scaled to fit the given area. */

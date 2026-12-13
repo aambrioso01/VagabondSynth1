@@ -104,7 +104,7 @@ void LayerPanel::paint (Graphics& g)
     g.setFont (vg::valueFont (10.0f));
     g.drawText (displayWaveNames[jmax (0, wave.getSelectedIndex())], waveHeader, Justification::centredRight, false);
 
-    vg::drawLabel (g, "FILTER", filterHeader, Justification::centredLeft);
+    vg::drawLabel (g, "FILTER", filterHeader.withWidth (60), Justification::centredLeft);   // wider than its buttons
 
     g.setColour (vg::colours::track);
     g.fillRect (dividerX, 12, 1, getHeight() - 24);

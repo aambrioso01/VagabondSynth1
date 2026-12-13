@@ -5,6 +5,7 @@
 #pragma once
 
 #include <JuceHeader.h>
+#include "Theme.h"
 
 class VagabondLookAndFeel : public juce::LookAndFeel_V4
 {
@@ -21,4 +22,7 @@ public:
     int getSliderThumbRadius (juce::Slider&) override { return 7; }
 
     static juce::Colour accentOf (const juce::Component&);
+
+private:
+    juce::SharedResourcePointer<vg::EmbeddedFonts> fonts;   // keeps the embedded fonts loaded
 };

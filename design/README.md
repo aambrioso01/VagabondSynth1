@@ -68,6 +68,7 @@ Logo: original plus 5 refinements (clean pixel, app tile, hard shadow, smoothed,
 The editor now draws everything in code; the PNG background and knob strip are no longer used.
 
 - `ui/Theme.h`: colour tokens, fonts, the gradient, the smoke panel and the pixel V.
+- `resources/fonts/`: Archivo SemiExpanded (Bold, ExtraBold) and JetBrains Mono Bold, embedded as binary data. Both SIL OFL 1.1; licence texts sit next to the fonts.
 - `ui/VagabondLookAndFeel.*`: rotary knobs and vertical faders.
 - `ui/Controls.*`: `Chip`, `ChoiceGroup` (wave and filter buttons bound to the choice parameters),
   `Knob`, `Fader`, `SynthKeyboard`, and value formatting.
@@ -75,7 +76,6 @@ The editor now draws everything in code; the PNG background and knob strip are n
 - `PluginEditor.*`: header, layout at 900 × 600, and scaling when the window is resized (75–200%, fixed aspect).
 
 Differences from the mockup:
-- Fonts are the system sans and monospace. Embedding Archivo and JetBrains Mono (both OFL) is a later step.
 - The panels are translucent but not blurred; over the smooth gradient the result looks the same.
 - The old `Oscillator*`, `Filter*`, `Envelope*`, `sliders/` and `resources/pngBinaries.*` files were removed
   (they are still in git history). `pngs/` is kept for reference.

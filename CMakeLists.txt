@@ -56,6 +56,15 @@ juce_add_plugin(VagabondSynthOSC2x
 
 juce_generate_juce_header(VagabondSynthOSC2x)
 
+# Fonts used by the UI, both SIL Open Font License 1.1 (licences in resources/fonts).
+juce_add_binary_data(VagabondFonts
+    NAMESPACE VagabondFonts
+    HEADER_NAME VagabondFonts.h
+    SOURCES
+        resources/fonts/ArchivoSemiExpanded-Bold.ttf
+        resources/fonts/ArchivoSemiExpanded-ExtraBold.ttf
+        resources/fonts/JetBrainsMono-Bold.ttf)
+
 target_sources(VagabondSynthOSC2x PRIVATE
     PluginProcessor.cpp
     PluginEditor.cpp
@@ -72,6 +81,7 @@ target_compile_definitions(VagabondSynthOSC2x PUBLIC
 target_link_libraries(VagabondSynthOSC2x
     PRIVATE
         maximilian
+        VagabondFonts
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC

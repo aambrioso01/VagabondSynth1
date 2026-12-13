@@ -76,7 +76,7 @@ void MainView::paint (Graphics& g)
     g.fillPath (vg::logoPath (Rectangle<float> (20.0f, 22.0f).withCentre (tile.getCentre())));
 
     g.setColour (vg::colours::ink);
-    g.setFont (vg::labelFont (21.0f, 0.06f));
+    g.setFont (vg::wordmarkFont (21.0f));
     const String wordmark ("VAGABOND SYNTH");
     const int wordWidth = GlyphArrangement::getStringWidthInt (g.getCurrentFont(), wordmark) + 4;
     g.drawText (wordmark, h.removeFromLeft (wordWidth), Justification::centredLeft, false);
